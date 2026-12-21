@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.3.0](https://github.com/cycle/gh-actions/compare/v4.2.0...v4.3.0) (2026-12-21)
+
+
+### Features
+
+* **infection:** mutate only the changed lines in a pull request ([#19](https://github.com/cycle/gh-actions/issues/19)) ([38c66e6](https://github.com/cycle/gh-actions/commit/38c66e60aa320ec3f6e84c1889ce9c62181f116b))
+
 ## [4.2.0](https://github.com/cycle/gh-actions/compare/v4.1.0...v4.2.0) (2026-11-20)
 
 
