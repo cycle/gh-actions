@@ -354,6 +354,8 @@ Runs mutation testing with [Infection](https://infection.github.io) through [`te
 
 The package keeps Infection in `vendor-bin/infection` (installed with `composer bin infection install`) and defines an `infect:ci` composer script; the suites, the thresholds and the report branch live in its `infection.json`. The report goes to the dashboard only on push, so a pull request never overwrites the branch report and needs no secret.
 
+A pull request mutates only the lines it changes: it runs the `diff-script` composer script (`infect:ci-diff` by default) on a full-history checkout. That script is `infect:ci` plus `--git-diff-lines --ignore-msi-with-no-mutations`: Infection takes the base commit from the pull request event, and a diff without mutants (comments, docs) does not fail on an MSI of 0%. A package without the script runs `infect:ci` in pull requests, as before.
+
 | Input                   | Default                                  | Description                                                    |
 |-------------------------|------------------------------------------|----------------------------------------------------------------|
 | `php`                   | `8.4`                                    | PHP version.                                                   |
@@ -364,6 +366,7 @@ The package keeps Infection in `vendor-bin/infection` (installed with `composer 
 | `composer-options`      |                                          | Extra options for `composer update`.                           |
 | `os`                    | `ubuntu-latest`                          | Runner.                                                        |
 | `timeout-minutes`       | `30`                                     | Timeout of the job.                                            |
+| `diff-script`           | `infect:ci-diff`                         | Composer script for a pull request; empty runs `infect:ci`.    |
 
 The optional secret `STRYKER_DASHBOARD_API_KEY` reaches the workflow through `secrets: inherit`.
 
