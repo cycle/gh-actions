@@ -45,6 +45,13 @@ on:  # yamllint disable-line rule:truthy
         default: 30
         required: false
         type: number
+      diff-script:
+        description: >-
+          Composer script for a pull request, which mutates only the changed lines; infect:ci runs instead
+          when composer.json lacks the script or the input is empty.
+        default: infect:ci-diff
+        required: false
+        type: string
     secrets:
       STRYKER_DASHBOARD_API_KEY:
         required: false
@@ -61,6 +68,9 @@ jobs:
       - name: 📦 Check out the codebase
         uses: actions/checkout@v7
         with:
+          # Infection diffs a pull request against its base commit, which a shallow clone does not have.
+          # A quoted '0': a bare 0 is falsy in an expression, so `&& 0 || 1` would always give 1.
+          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
           persist-credentials: false
 
       - name: 🛠️ Setup PHP ${{ inputs.php }}
@@ -87,8 +97,19 @@ jobs:
         run: composer bin infection install --no-interaction --no-progress
 
       - name: 🧬 Run mutation testing with Infection
-        run: composer infect:ci
+        shell: bash
+        run: |
+          script=infect:ci
+          if [ -n "$DIFF_SCRIPT" ]; then
+            if php -r 'exit(isset(json_decode(file_get_contents("composer.json"), true)["scripts"][$argv[1]]) ? 0 : 1);' "$DIFF_SCRIPT"; then
+              script=$DIFF_SCRIPT
+            else
+              echo "::notice::composer.json has no $DIFF_SCRIPT script, so infect:ci mutates the whole codebase."
+            fi
+          fi
+          composer run-script "$script"
         env:
+          DIFF_SCRIPT: ${{ github.event_name == 'pull_request' && inputs.diff-script || '' }}
           # A pull request gets an empty key, so its run never overwrites the branch report on the dashboard.
           STRYKER_DASHBOARD_API_KEY: ${{ github.event_name == 'push' && secrets.STRYKER_DASHBOARD_API_KEY || '' }}
 
