@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.4.0](https://github.com/cycle/gh-actions/compare/v4.3.0...v4.4.0) (2026-12-24)
+
+
+### Features
+
+* **testo:** accept MariaDB as an opt-in driver ([#21](https://github.com/cycle/gh-actions/issues/21)) ([5c6bad7](https://github.com/cycle/gh-actions/commit/5c6bad7c0df1e2a7a5861676d73881ffcafa69b3))
+
 ## [4.3.0](https://github.com/cycle/gh-actions/compare/v4.2.0...v4.3.0) (2026-12-21)
 
 
