@@ -16,7 +16,7 @@ on:  # yamllint disable-line rule:truthy
         required: false
         type: string
       drivers:
-        description: Database drivers (JSON list of sqlite, mysql, postgres, sqlserver). An empty list runs the Unit suite only.
+        description: Database drivers (JSON list of sqlite, mysql, mariadb, postgres, sqlserver). An empty list runs the Unit suite only. MariaDB is opt-in and runs only when listed.
         default: '["sqlite","mysql","postgres","sqlserver"]'
         required: false
         type: string
@@ -26,7 +26,7 @@ on:  # yamllint disable-line rule:truthy
         required: false
         type: string
       coverage:
-        description: Collect coverage with pcov on the highest PHP version and upload it to Codecov with one flag per suite (unit, sqlite, mysql, postgres, sqlserver).
+        description: Collect coverage with pcov on the highest PHP version and upload it to Codecov with one flag per suite (unit, sqlite, mysql, mariadb, postgres, sqlserver).
         default: false
         required: false
         type: boolean
@@ -99,7 +99,7 @@ jobs:
             def vsort: unique | sort_by(split(".") | map(tonumber));
             def ext($driver):
               (["pdo", "pdo_sqlite", "mbstring"]
-                + ({mysql: ["pdo_mysql"], postgres: ["pdo_pgsql"], sqlserver: ["pdo_sqlsrv"]}[$driver] // [])
+                + ({mysql: ["pdo_mysql"], mariadb: ["pdo_mysql"], postgres: ["pdo_pgsql"], sqlserver: ["pdo_sqlsrv"]}[$driver] // [])
                 + [$extensions | select(. != "")]) | join(", ");
             def cells($versions):
               ($versions | vsort) as $v
@@ -108,7 +108,7 @@ jobs:
               | (map(select(.dependencies == "highest")) | last // null) as $top
               | (if $top == null then .[0] else $top end) as $cov
               | map(. + {coverage: ($coverage and . == $cov)});
-            ($drivers - ["sqlite", "mysql", "postgres", "sqlserver"]) as $unknown
+            ($drivers - ["sqlite", "mysql", "mariadb", "postgres", "sqlserver"]) as $unknown
             | if $unknown != [] then error("Unknown drivers: \($unknown | join(", "))") else . end
             | ($deps - ["highest", "lowest"]) as $bad
             | if $bad != [] or $deps == [] then error("dependencies must be a non-empty subset of highest, lowest") else . end
@@ -120,7 +120,7 @@ jobs:
                 ($drivers[] | select(. != "sqlite") as $d
                   | cells($server)[]
                   | . + {driver: $d, extensions: ext($d),
-                         title: {mysql: "MySQL", postgres: "Postgres", sqlserver: "SQLServer"}[$d]})
+                         title: {mysql: "MySQL", mariadb: "MariaDB", postgres: "Postgres", sqlserver: "SQLServer"}[$d]})
               ]
             | map(. + {name: "\(.title) · PHP \(.php) · \(.dependencies)"})')
           echo "matrix=$(jq -c . <<< "$matrix")" >> "$GITHUB_OUTPUT"

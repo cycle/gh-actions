@@ -281,7 +281,7 @@ The workflow calls the package's composer scripts and never passes Testo flags o
 |----------------------------------------|----------------------------------------------------------|
 | `test:unit`                            | the `unit` job, on every PHP version                     |
 | `test:sqlite`                          | the `unit` job, after the Unit suite, when `sqlite` is listed |
-| `test:mysql`, `test:postgres`, `test:sqlserver` | one `server` job per driver                     |
+| `test:mysql`, `test:mariadb`, `test:postgres`, `test:sqlserver` | one `server` job per driver    |
 | `db:up`                                | `composer db:up -- <driver>` starts the database from the compose file of `cycle/testing` |
 
 Every job runs with `DB_REQUIRED=1`, so an unreachable database fails the run instead of skipping its tests.
@@ -289,14 +289,14 @@ Every job runs with `DB_REQUIRED=1`, so an unreachable database fails the run in
 The matrix:
 
 - `unit` (Unit and SQLite): every version of `php` with `highest` dependencies, plus the lowest version with `lowest` dependencies.
-- `server` (MySQL, Postgres, SQLServer): the same for `server-php`, which defaults to the lowest and the highest version of `php`.
-- With `coverage: true`, the highest PHP version with `highest` dependencies collects coverage with pcov and uploads it to Codecov with one flag per suite: `unit`, `sqlite`, `mysql`, `postgres`, `sqlserver`.
+- `server` (MySQL, MariaDB, Postgres, SQLServer): the same for `server-php`, which defaults to the lowest and the highest version of `php`. MariaDB runs only when `drivers` lists it; the package needs a `test:mariadb` script and a `cycle/testing` lower bound at the release that adds the MariaDB driver, or the `lowest` job installs one without it.
+- With `coverage: true`, the highest PHP version with `highest` dependencies collects coverage with pcov and uploads it to Codecov with one flag per suite: `unit`, `sqlite`, `mysql`, `mariadb`, `postgres`, `sqlserver`.
 
 | Input                   | Default                                       | Description                                                                         |
 |-------------------------|-----------------------------------------------|-------------------------------------------------------------------------------------|
 | `php`                   | `["8.2","8.3","8.4","8.5","8.6"]`             | PHP versions (JSON list).                                                           |
-| `server-php`            | lowest and highest of `php`                   | PHP versions (JSON list) for MySQL, Postgres and SQLServer.                         |
-| `drivers`               | `["sqlite","mysql","postgres","sqlserver"]`   | Drivers to test (JSON list). `[]` runs the Unit suite only.                         |
+| `server-php`            | lowest and highest of `php`                   | PHP versions (JSON list) for the server drivers.                                    |
+| `drivers`               | `["sqlite","mysql","postgres","sqlserver"]`   | Drivers to test (JSON list); `mariadb` is opt-in. `[]` runs the Unit suite only.    |
 | `dependencies`          | `["highest","lowest"]`                        | Composer dependency versions (JSON list).                                           |
 | `coverage`              | `false`                                       | Collect coverage and upload it to Codecov.                                          |
 | `extensions`            |                                               | PHP extensions on top of `pdo`, `pdo_sqlite`, `mbstring` and the driver's PDO extension. |
