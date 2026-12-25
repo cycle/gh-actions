@@ -290,7 +290,7 @@ The matrix:
 
 - `unit` (Unit and SQLite): every version of `php` with `highest` dependencies, plus the lowest version with `lowest` dependencies.
 - `server` (MySQL, MariaDB, Postgres, SQLServer, Oracle): the same for `server-php`, which defaults to the lowest and the highest version of `php`. MariaDB runs only when `drivers` lists it; the package needs a `test:mariadb` script and a `cycle/testing` lower bound at the release that adds the MariaDB driver, or the `lowest` job installs one without it.
-- Oracle runs only when `drivers` lists it, once per image of `oracle-images`, with `pdo_oci` (setup-php installs Oracle Instant Client). The package needs a `test:oracle` script that sets `DB_DRIVERS=oracle` (Oracle is opt-in in `cycle/testing`) and `cycle/testing` `^1.0`. An Oracle XE image connects to the `XEPDB1` service, an Oracle Free one to `FREEPDB1`.
+- Oracle runs only when `drivers` lists it, on the PHP versions of `oracle-php` and once per image of `oracle-images`, with `pdo_oci` (setup-php installs Oracle Instant Client). The package needs a `test:oracle` script that sets `DB_DRIVERS=oracle` (Oracle is opt-in in `cycle/testing`) and `cycle/testing` `^1.0`. An Oracle XE image connects to the `XEPDB1` service, an Oracle Free one to `FREEPDB1`.
 - With `coverage: true`, the highest PHP version with `highest` dependencies collects coverage with pcov and uploads it to Codecov with one flag per suite: `unit`, `sqlite`, `mysql`, `mariadb`, `postgres`, `sqlserver`, `oracle` (from the first Oracle image).
 
 | Input                   | Default                                       | Description                                                                         |
@@ -300,6 +300,7 @@ The matrix:
 | `drivers`               | `["sqlite","mysql","postgres","sqlserver"]`   | Drivers to test (JSON list); `mariadb` and `oracle` are opt-in. `[]` runs the Unit suite only. |
 | `dependencies`          | `["highest","lowest"]`                        | Composer dependency versions (JSON list).                                           |
 | `oracle-images`         | `["gvenzl/oracle-free:23-slim-faststart"]`   | Oracle images (JSON list) for the `oracle` driver, one job set per image.          |
+| `oracle-php`            | `["8.2","8.4"]`                               | PHP versions (JSON list) for the `oracle` driver, in place of `server-php`: setup-php has no `pdo_oci` for PHP 8.5+ yet. |
 | `coverage`              | `false`                                       | Collect coverage and upload it to Codecov.                                          |
 | `extensions`            |                                               | PHP extensions on top of `pdo`, `pdo_sqlite`, `mbstring` and the driver's PDO extension. |
 | `ini-values`            | `error_reporting=E_ALL, memory_limit=-1`      | PHP ini values.                                                                     |
