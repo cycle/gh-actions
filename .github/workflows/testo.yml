@@ -16,7 +16,7 @@ on:  # yamllint disable-line rule:truthy
         required: false
         type: string
       drivers:
-        description: Database drivers (JSON list of sqlite, mysql, mariadb, postgres, sqlserver). An empty list runs the Unit suite only. MariaDB is opt-in and runs only when listed.
+        description: Database drivers (JSON list of sqlite, mysql, mariadb, postgres, sqlserver, oracle). An empty list runs the Unit suite only. MariaDB and Oracle are opt-in and run only when listed.
         default: '["sqlite","mysql","postgres","sqlserver"]'
         required: false
         type: string
@@ -25,8 +25,13 @@ on:  # yamllint disable-line rule:truthy
         default: '["highest","lowest"]'
         required: false
         type: string
+      oracle-images:
+        description: Oracle images (JSON list) the oracle driver runs against, one job set per image. An Oracle XE image connects to the XEPDB1 service, an Oracle Free one to FREEPDB1.
+        default: '["gvenzl/oracle-free:23-slim-faststart"]'
+        required: false
+        type: string
       coverage:
-        description: Collect coverage with pcov on the highest PHP version and upload it to Codecov with one flag per suite (unit, sqlite, mysql, mariadb, postgres, sqlserver).
+        description: Collect coverage with pcov on the highest PHP version and upload it to Codecov with one flag per suite (unit, sqlite, mysql, mariadb, postgres, sqlserver, oracle).
         default: false
         required: false
         type: boolean
@@ -85,6 +90,7 @@ jobs:
           SERVER_PHP: ${{ inputs.server-php }}
           DRIVERS: ${{ inputs.drivers }}
           DEPENDENCIES: ${{ inputs.dependencies }}
+          ORACLE_IMAGES: ${{ inputs.oracle-images }}
           EXTENSIONS: ${{ inputs.extensions }}
           COVERAGE: ${{ inputs.coverage }}
         run: |
@@ -94,12 +100,13 @@ jobs:
             --argjson server "${SERVER_PHP:-null}" \
             --argjson drivers "$DRIVERS" \
             --argjson deps "$DEPENDENCIES" \
+            --argjson oracle "$ORACLE_IMAGES" \
             --argjson coverage "$COVERAGE" \
             --arg extensions "$EXTENSIONS" '
             def vsort: unique | sort_by(split(".") | map(tonumber));
             def ext($driver):
               (["pdo", "pdo_sqlite", "mbstring"]
-                + ({mysql: ["pdo_mysql"], mariadb: ["pdo_mysql"], postgres: ["pdo_pgsql"], sqlserver: ["pdo_sqlsrv"]}[$driver] // [])
+                + ({mysql: ["pdo_mysql"], mariadb: ["pdo_mysql"], postgres: ["pdo_pgsql"], sqlserver: ["pdo_sqlsrv"], oracle: ["pdo_oci"]}[$driver] // [])
                 + [$extensions | select(. != "")]) | join(", ");
             def cells($versions):
               ($versions | vsort) as $v
@@ -108,19 +115,25 @@ jobs:
               | (map(select(.dependencies == "highest")) | last // null) as $top
               | (if $top == null then .[0] else $top end) as $cov
               | map(. + {coverage: ($coverage and . == $cov)});
-            ($drivers - ["sqlite", "mysql", "mariadb", "postgres", "sqlserver"]) as $unknown
+            ($drivers - ["sqlite", "mysql", "mariadb", "postgres", "sqlserver", "oracle"]) as $unknown
             | if $unknown != [] then error("Unknown drivers: \($unknown | join(", "))") else . end
             | ($deps - ["highest", "lowest"]) as $bad
             | if $bad != [] or $deps == [] then error("dependencies must be a non-empty subset of highest, lowest") else . end
+            | if ($drivers | index("oracle")) and $oracle == [] then error("oracle-images must not be empty when oracle is listed") else . end
             | ($php | vsort) as $all
             | ($server // [$all[0], $all[-1]]) as $server
             | (if $drivers | index("sqlite") then "Unit + SQLite" else "Unit" end) as $unitTitle
             | [
                 (cells($php)[] | . + {driver: "", extensions: ext("sqlite"), title: $unitTitle}),
                 ($drivers[] | select(. != "sqlite") as $d
+                  # Oracle runs once per image, other drivers once; the first image collects the coverage.
+                  | (if $d == "oracle" then $oracle[] else "" end) as $image
                   | cells($server)[]
-                  | . + {driver: $d, extensions: ext($d),
-                         title: {mysql: "MySQL", mariadb: "MariaDB", postgres: "Postgres", sqlserver: "SQLServer"}[$d]})
+                  | . + {driver: $d, extensions: ext($d), image: $image,
+                         database: (if ($image | test("/oracle-xe:")) then "XEPDB1" elif ($image | test("/oracle-free:")) then "FREEPDB1" else "" end),
+                         coverage: (.coverage and ($image == "" or $image == $oracle[0])),
+                         title: ({mysql: "MySQL", mariadb: "MariaDB", postgres: "Postgres", sqlserver: "SQLServer", oracle: "Oracle"}[$d]
+                           + (if $d == "oracle" and ($oracle | length) > 1 then " \($image | split("/") | last)" else "" end))})
               ]
             | map(. + {name: "\(.title) · PHP \(.php) · \(.dependencies)"})')
           echo "matrix=$(jq -c . <<< "$matrix")" >> "$GITHUB_OUTPUT"
@@ -188,6 +201,15 @@ jobs:
           args=()
           [ "$COVERAGE" = true ] && args=(-- --coverage-clover=runtime/clover-sqlite.xml)
           composer test:sqlite "${args[@]}"
+
+      - name: 🛠️ Select the Oracle image
+        if: matrix.image != ''
+        env:
+          IMAGE: ${{ matrix.image }}
+          DATABASE: ${{ matrix.database }}
+        run: |
+          echo "DB_ORACLE_IMAGE=$IMAGE" >> "$GITHUB_ENV"
+          [ -z "$DATABASE" ] || echo "DB_ORACLE_DATABASE=$DATABASE" >> "$GITHUB_ENV"
 
       - name: 🛢️ Start ${{ matrix.title }}
         if: matrix.driver != ''
