@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.5.0](https://github.com/cycle/gh-actions/compare/v4.4.0...v4.5.0) (2026-12-25)
+
+
+### Features
+
+* **testo:** accept Oracle as an opt-in driver ([#23](https://github.com/cycle/gh-actions/issues/23)) ([fb69365](https://github.com/cycle/gh-actions/commit/fb693652b36a216342939d3956b6d705d70cb0c3))
+
 ## [4.4.0](https://github.com/cycle/gh-actions/compare/v4.3.0...v4.4.0) (2026-12-24)
 
 
