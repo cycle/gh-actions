@@ -25,6 +25,11 @@ on:  # yamllint disable-line rule:truthy
         default: '["highest","lowest"]'
         required: false
         type: string
+      oracle-php:
+        description: PHP versions (JSON list) for the oracle driver, in place of `server-php`. setup-php has no pdo_oci for PHP 8.5 and later yet.
+        default: '["8.2","8.4"]'
+        required: false
+        type: string
       oracle-images:
         description: Oracle images (JSON list) the oracle driver runs against, one job set per image. An Oracle XE image connects to the XEPDB1 service, an Oracle Free one to FREEPDB1.
         default: '["gvenzl/oracle-free:23-slim-faststart"]'
@@ -91,6 +96,7 @@ jobs:
           DRIVERS: ${{ inputs.drivers }}
           DEPENDENCIES: ${{ inputs.dependencies }}
           ORACLE_IMAGES: ${{ inputs.oracle-images }}
+          ORACLE_PHP: ${{ inputs.oracle-php }}
           EXTENSIONS: ${{ inputs.extensions }}
           COVERAGE: ${{ inputs.coverage }}
         run: |
@@ -101,6 +107,7 @@ jobs:
             --argjson drivers "$DRIVERS" \
             --argjson deps "$DEPENDENCIES" \
             --argjson oracle "$ORACLE_IMAGES" \
+            --argjson oraclePhp "$ORACLE_PHP" \
             --argjson coverage "$COVERAGE" \
             --arg extensions "$EXTENSIONS" '
             def vsort: unique | sort_by(split(".") | map(tonumber));
@@ -119,7 +126,7 @@ jobs:
             | if $unknown != [] then error("Unknown drivers: \($unknown | join(", "))") else . end
             | ($deps - ["highest", "lowest"]) as $bad
             | if $bad != [] or $deps == [] then error("dependencies must be a non-empty subset of highest, lowest") else . end
-            | if ($drivers | index("oracle")) and $oracle == [] then error("oracle-images must not be empty when oracle is listed") else . end
+            | if ($drivers | index("oracle")) and ($oracle == [] or $oraclePhp == []) then error("oracle-images and oracle-php must not be empty when oracle is listed") else . end
             | ($php | vsort) as $all
             | ($server // [$all[0], $all[-1]]) as $server
             | (if $drivers | index("sqlite") then "Unit + SQLite" else "Unit" end) as $unitTitle
@@ -128,7 +135,7 @@ jobs:
                 ($drivers[] | select(. != "sqlite") as $d
                   # Oracle runs once per image, other drivers once; the first image collects the coverage.
                   | (if $d == "oracle" then $oracle[] else "" end) as $image
-                  | cells($server)[]
+                  | cells(if $d == "oracle" then $oraclePhp else $server end)[]
                   | . + {driver: $d, extensions: ext($d), image: $image,
                          database: (if ($image | test("/oracle-xe:")) then "XEPDB1" elif ($image | test("/oracle-free:")) then "FREEPDB1" else "" end),
                          coverage: (.coverage and ($image == "" or $image == $oracle[0])),
@@ -164,6 +171,9 @@ jobs:
 
       - name: 🛠️ Setup PHP ${{ matrix.php }}
         uses: shivammathur/setup-php@v2
+        env:
+          # pdo_oci comes with Oracle Instant Client: a failed install stops here instead of failing every test.
+          fail-fast: ${{ matrix.driver == 'oracle' }}
         with:
           php-version: ${{ matrix.php }}
           extensions: ${{ matrix.extensions }}
