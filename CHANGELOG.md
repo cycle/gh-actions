@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.5.1](https://github.com/cycle/gh-actions/compare/v4.5.0...v4.5.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **testo:** run Oracle on the PHP versions that have pdo_oci ([#25](https://github.com/cycle/gh-actions/issues/25)) ([3759b96](https://github.com/cycle/gh-actions/commit/3759b96a42becdbf40326318581b45cec5f7f75c))
+
 ## [4.5.0](https://github.com/cycle/gh-actions/compare/v4.4.0...v4.5.0) (2026-12-25)
 
 
