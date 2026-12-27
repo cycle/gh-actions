@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.6.0](https://github.com/cycle/gh-actions/compare/v4.5.1...v4.6.0) (2026-12-27)
+
+
+### Features
+
+* **testo:** accept Firebird as an opt-in driver ([#27](https://github.com/cycle/gh-actions/issues/27)) ([59ed581](https://github.com/cycle/gh-actions/commit/59ed5817733c70ba464550642653963487a9a29d))
+
 ## [4.5.1](https://github.com/cycle/gh-actions/compare/v4.5.0...v4.5.1) (2026-12-25)
 
 
