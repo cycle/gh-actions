@@ -302,7 +302,7 @@ The matrix:
 | `drivers`               | `["sqlite","mysql","postgres","sqlserver"]`   | Drivers to test (JSON list); `mariadb`, `oracle` and `firebird` are opt-in. `[]` runs the Unit suite only. |
 | `dependencies`          | `["highest","lowest"]`                        | Composer dependency versions (JSON list).                                           |
 | `oracle-images`         | `[]`                                          | Deprecated, use `db-images`. Oracle images (JSON list), taken when `db-images` names none. |
-| `oracle-php`            | `["8.2","8.4"]`                               | PHP versions (JSON list) for the `oracle` driver, in place of `server-php`: setup-php has no `pdo_oci` for PHP 8.5+ yet. |
+| `oracle-php`            | `["8.2","8.3","8.4"]`                         | PHP versions (JSON list) for the `oracle` driver, in place of `server-php`: setup-php has no `pdo_oci` for PHP 8.5+ yet. 8.2 and 8.3 bundle their own `pdo_oci`, which differs from the PECL one of 8.4. |
 | `firebird-php`          | `["8.4","8.5"]`                               | PHP versions (JSON list) for the `firebird` driver, in place of `server-php`: the driver needs PHP 8.4+. |
 | `db-images`             | `{}`                                          | Images per server driver (JSON object of driver to a list of images), one job set per image. |
 | `coverage`              | `false`                                       | Collect coverage and upload it to Codecov.                                          |
