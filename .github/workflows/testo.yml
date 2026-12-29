@@ -26,8 +26,8 @@ on:  # yamllint disable-line rule:truthy
         required: false
         type: string
       oracle-php:
-        description: PHP versions (JSON list) for the oracle driver, in place of `server-php`. setup-php has no pdo_oci for PHP 8.5 and later yet.
-        default: '["8.2","8.4"]'
+        description: PHP versions (JSON list) for the oracle driver, in place of `server-php`. setup-php has no pdo_oci for PHP 8.5 and later yet; 8.2 and 8.3 bundle their own pdo_oci, 8.4 takes the PECL one.
+        default: '["8.2","8.3","8.4"]'
         required: false
         type: string
       oracle-images:
