@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.7.0](https://github.com/cycle/gh-actions/compare/v4.6.0...v4.7.0) (2026-12-29)
+
+
+### Features
+
+* **testo:** run Oracle on PHP 8.3 too ([#29](https://github.com/cycle/gh-actions/issues/29)) ([6da59fd](https://github.com/cycle/gh-actions/commit/6da59fd8c0b1c002072d5c5c48bac370dd23791d))
+
 ## [4.6.0](https://github.com/cycle/gh-actions/compare/v4.5.1...v4.6.0) (2026-12-27)
 
 
