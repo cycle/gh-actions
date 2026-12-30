@@ -16,8 +16,8 @@ on:  # yamllint disable-line rule:truthy
         required: false
         type: string
       drivers:
-        description: Database drivers (JSON list of sqlite, mysql, mariadb, postgres, sqlserver, oracle, firebird). An empty list runs the Unit suite only. MariaDB, Oracle and Firebird are opt-in and run only when listed.
-        default: '["sqlite","mysql","postgres","sqlserver"]'
+        description: Database drivers (JSON list of sqlite, mysql, mariadb, postgres, sqlserver, oracle, firebird). All of them by default. An empty list runs the Unit suite only.
+        default: '["sqlite","mysql","mariadb","postgres","sqlserver","oracle","firebird"]'
         required: false
         type: string
       dependencies:
