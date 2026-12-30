@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.8.0](https://github.com/cycle/gh-actions/compare/v4.7.0...v4.8.0) (2026-12-30)
+
+
+### Features
+
+* **testo:** test every database driver by default ([#31](https://github.com/cycle/gh-actions/issues/31)) ([ccc2920](https://github.com/cycle/gh-actions/commit/ccc2920acec30dad7f9cb277c2af58f604a53bb0))
+
 ## [4.7.0](https://github.com/cycle/gh-actions/compare/v4.6.0...v4.7.0) (2026-12-29)
 
 
